@@ -7,9 +7,11 @@ use App\Form\ChannelFluxFormType;
 use App\Repository\ChannelFluxRepository;
 use App\Repository\FluxRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/channel', name: 'channel')]
@@ -55,6 +57,7 @@ final class ChannelFluxController extends AbstractController
 
     #[Route('/delete/{id}', name: '_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_AUTEUR')]
+    #[IsCsrfTokenValid(new Expression('"channel_delete" ~ args["channelFlux"].getId()'), tokenKey: '_token')]
     public function channelDelete(
         Request $request,
         ChannelFluxRepository $channelFluxRepository,
@@ -62,14 +65,13 @@ final class ChannelFluxController extends AbstractController
         ChannelFlux           $channelFlux
     ): Response
     {
-        if ($this->isCsrfTokenValid('channel_delete'.$channelFlux->getId(), $request->request->get('_token'))) {
-            foreach ($channelFlux->getFlux() as $flux) {
-                $flux->setChannel(null);
-                $fluxRepository->save($flux, true);
-            }
-            $channelFluxRepository->remove($channelFlux, true);
-            $this->addFlash('success', 'Channel bien supprimée');
+        foreach ($channelFlux->getFlux() as $flux) {
+            $flux->setChannel(null);
+            $fluxRepository->save($flux, true);
         }
+        $channelFluxRepository->remove($channelFlux, true);
+        $this->addFlash('success', 'Channel bien supprimée');
+
         return $this->redirect($request->headers->get('referer'));
     }
 

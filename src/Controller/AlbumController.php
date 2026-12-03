@@ -14,12 +14,14 @@ use App\Helper\MusicHelper;
 use App\Repository\MusicCollection\AlbumRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\Pagination\PaginatorInterface;
 
@@ -107,16 +109,14 @@ final class AlbumController extends AbstractController
     }
 
     #[Route('/cloud/delete/{id}', name: '_cloud_delete', requirements: ['id' => '\d+'])]
-    public function deleteCloudTrack(CloudAlbum $cloudAlbum, EntityManagerInterface $em, #[MapQueryParameter] string $_token): Response
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["cloudAlbum"].getId()'), tokenKey: '_token')]
+    public function deleteCloudTrack(CloudAlbum $cloudAlbum, EntityManagerInterface $em): Response
     {
-        if ($this->isCsrfTokenValid('delete' . $cloudAlbum->getId(), $_token)) {
-            $em->remove($cloudAlbum);
-            $em->flush();
-            $this->addFlash('success', 'Un album a été supprimée');
-            return $this->redirectToRoute('music_cloud-all', ['mode' => 'albums']);
-        }
+        $em->remove($cloudAlbum);
+        $em->flush();
+        $this->addFlash('success', 'Un album a été supprimée');
 
-        throw $this->createAccessDeniedException();
+        return $this->redirectToRoute('music_cloud-all', ['mode' => 'albums']);
     }
 
     #[Route('s/{page}', name: 's', requirements: ['page' => '\d+'], defaults: ['page' => 1])]

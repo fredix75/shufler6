@@ -6,10 +6,12 @@ use App\Entity\MusicCollection\CloudTrack;
 use App\Form\CloudTrackFormType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/music/cloudtrack', name: 'music_cloudtrack')]
@@ -52,15 +54,13 @@ final class CloudTrackController extends AbstractController
     }
 
     #[Route('/delete/{id}', name: '_delete', requirements: ['id' => '\d+'])]
-    public function deleteCloudTrack(CloudTrack $cloudTrack, EntityManagerInterface $em, #[MapQueryParameter] string $_token): Response
+    #[IsCsrfTokenValid(new Expression('"delete" ~ args["cloudTrack"].getId()'), tokenKey: '_token')]
+    public function deleteCloudTrack(CloudTrack $cloudTrack, EntityManagerInterface $em): Response
     {
-        if ($this->isCsrfTokenValid('delete' . $cloudTrack->getId(), $_token)) {
-            $em->remove($cloudTrack);
-            $em->flush();
-            $this->addFlash('success', 'Une track a été supprimée');
-            return $this->redirectToRoute('music_cloud-all', ['mode' => 'tracks']);
-        }
+        $em->remove($cloudTrack);
+        $em->flush();
+        $this->addFlash('success', 'Une track a été supprimée');
 
-        throw $this->createAccessDeniedException();
+        return $this->redirectToRoute('music_cloud-all', ['mode' => 'tracks']);
     }
 }

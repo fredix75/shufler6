@@ -11,12 +11,14 @@ use App\Helper\VideoHelper;
 use App\Repository\MusicCollection\TrackRepository;
 use App\Repository\VideoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Contracts\HttpClient\Exception\ClientExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\RedirectionExceptionInterface;
@@ -145,12 +147,12 @@ final class VideoController extends AbstractController
 
     #[Route('/delete/{id}', name: '_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('VIDEO_DELETE', "video", "No pasaran")]
-    public function delete(VideoRepository $videoRepository, Video $video, #[MapQueryParameter] string $_token): Response
+    #[IsCsrfTokenValid(new Expression('"video_delete" ~ args["video"].getId()'), tokenKey: '_token')]
+    public function delete(Request $request, VideoRepository $videoRepository, Video $video): Response
     {
-        if ($this->isCsrfTokenValid('video_delete'.$video->getId(), $_token)) {
-            $videoRepository->remove($video, true);
-            $this->addFlash('success', 'Vidéo supprimée');
-        }
+        $videoRepository->remove($video, true);
+        $this->addFlash('success', 'Vidéo supprimée');
+
         return $this->redirectToRoute('video_list');
     }
 
