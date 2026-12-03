@@ -2,7 +2,8 @@
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
-
+    default_locale: fr
+    enabled_locales: ['fr', 'en']
     # Note that the session will be started ONLY if you read or write from it.
     session:
         isolate_attributes: true
