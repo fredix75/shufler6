@@ -167,10 +167,19 @@ class UpdateMusicRadialCommand extends Command
             ->getQuery()->getResult();
 
         foreach ($tracks as $track) {
+            if ($track->getYoutubeKey() == '') {
+                continue;
+            }
             if ($matchTrack = $this->entityManager->getRepository(Track::class)
                 ->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
                 )) {
-                if ($matchTrack->getYoutubeKey() && $track->getYoutubeKey() == '') {
+                if ($matchTrack->getYoutubeKey()) {
+                    $track->setYoutubeKey($matchTrack->getYoutubeKey());
+                    $this->entityManager->flush();
+                }
+            } elseif ($matchTrack = $this->radialRepository->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
+                )) {
+                if ($matchTrack->getYoutubeKey()) {
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
                     $this->entityManager->flush();
                 }
