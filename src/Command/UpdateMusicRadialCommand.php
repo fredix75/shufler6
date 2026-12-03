@@ -170,7 +170,7 @@ class UpdateMusicRadialCommand extends Command
             if ($matchTrack = $this->entityManager->getRepository(Track::class)
                 ->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
                 )) {
-                if ($matchTrack->getYoutubeKey() && !$track->getYoutubeKey()) {
+                if ($matchTrack->getYoutubeKey() && $track->getYoutubeKey() == '') {
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
                     $this->entityManager->flush();
                 }
