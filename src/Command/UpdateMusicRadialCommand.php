@@ -176,7 +176,7 @@ class UpdateMusicRadialCommand extends Command
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
                     $this->entityManager->flush();
                 }
-            } elseif ($matchTrack = $this->radialRepository->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
+            } elseif ($matchTrack = $this->radialRepository->findOneBy(['name' => $track->getName(), 'author' => $track->getAuthor()]
                 )) {
                 if ($matchTrack->getYoutubeKey()) {
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
