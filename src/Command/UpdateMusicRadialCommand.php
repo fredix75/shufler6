@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Entity\MusicCollection\Track;
 use App\Helper\ApiRequester;
 use App\Helper\VideoHelper;
 use App\Repository\RadialRepository;
@@ -52,7 +53,12 @@ class UpdateMusicRadialCommand extends Command
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $this->handleFile($output);
+        $maxId = $this->handleFile($output);
+
+        $output->writeln("$maxId");
+        if ($maxId) {
+            $this->matchNewFiles($maxId);
+        }
 
         $tracks = $this->radialRepository
             ->createQueryBuilder('r')
@@ -102,7 +108,7 @@ class UpdateMusicRadialCommand extends Command
         return Command::SUCCESS;
     }
 
-    protected function handleFile(OutputInterface $output): bool
+    protected function handleFile(OutputInterface $output): int|bool
     {
         $files = [];
         $dir = $this->dir . '/radial';
@@ -116,6 +122,9 @@ class UpdateMusicRadialCommand extends Command
         if (empty($files)) {
             return false;
         }
+
+        $result = $this->radialRepository->findBy([], ['id' => 'DESC'], 1);
+        $maxId = $result[0]->getId();
 
         $files = array_merge($files);
         $file = $files[0];
@@ -147,6 +156,25 @@ class UpdateMusicRadialCommand extends Command
         $this->filesystem->rename($filePath, $newName, true);
         $output->writeln(sprintf('%s a été importé', $file));
 
-        return true;
+        return $maxId;
+    }
+
+    public function matchNewFiles(int $id): void
+    {
+        $tracks = $this->radialRepository->createQueryBuilder('r')
+            ->andWhere('r.id > :id')
+            ->setParameter('id', $id)
+            ->getQuery()->getResult();
+
+        foreach ($tracks as $track) {
+            if ($matchTrack = $this->entityManager->getRepository(Track::class)
+                ->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
+                )) {
+                if ($matchTrack->getYoutubeKey()) {
+                    $track->setYoutubeKey($matchTrack->getYoutubeKey());
+                    $this->entityManager->flush();
+                }
+            }
+        }
     }
 }
