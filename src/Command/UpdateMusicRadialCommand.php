@@ -54,7 +54,7 @@ class UpdateMusicRadialCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $maxId = $this->handleFile($output);
-        $maxId = 190000;
+
         if ($maxId) {
             $this->matchNewFiles($maxId);
         }
