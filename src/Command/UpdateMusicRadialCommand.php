@@ -55,7 +55,7 @@ class UpdateMusicRadialCommand extends Command
     {
         $maxId = $this->handleFile($output);
 
-        $output->writeln("$maxId");
+        $maxId = 190000;
         if ($maxId) {
             $this->matchNewFiles($maxId);
         }
@@ -170,7 +170,7 @@ class UpdateMusicRadialCommand extends Command
             if ($matchTrack = $this->entityManager->getRepository(Track::class)
                 ->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
                 )) {
-                if ($matchTrack->getYoutubeKey()) {
+                if ($matchTrack->getYoutubeKey() && !$track->getYoutubeKey()) {
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
                     $this->entityManager->flush();
                 }
