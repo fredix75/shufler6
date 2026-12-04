@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Entity\MusicCollection\Track;
+use App\Entity\MusicCollection\VTrack;
 use App\Helper\ApiRequester;
 use App\Helper\VideoHelper;
 use App\Repository\RadialRepository;
@@ -169,15 +170,14 @@ class UpdateMusicRadialCommand extends Command
             if ($track->getYoutubeKey() == '') {
                 continue;
             }
-            if ($matchTrack = $this->entityManager->getRepository(Track::class)
-                ->findOneBy(['titre' => $track->getName(), 'auteur' => $track->getAuthor()]
-                )) {
-                if ($matchTrack->getYoutubeKey()) {
-                    $track->setYoutubeKey($matchTrack->getYoutubeKey());
-                    $this->entityManager->flush();
-                }
-            } elseif ($matchTrack = $this->radialRepository->findOneBy(['name' => $track->getName(), 'author' => $track->getAuthor()]
-                )) {
+            if ($matchTrack = $this->entityManager->getRepository(VTrack::class)
+                ->createQueryBuilder('t')
+                ->andWhere('t.title like :title')
+                ->andWhere('t.author like :author')
+                ->setParameter('title', $track->getName())
+                ->setParameter('author', $track->getAuthor())
+                ->getQuery()->getOneOrNullResult()
+            ){
                 if ($matchTrack->getYoutubeKey()) {
                     $track->setYoutubeKey($matchTrack->getYoutubeKey());
                     $this->entityManager->flush();
