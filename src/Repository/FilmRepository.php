@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Film;
+use App\Trait\SqlTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -11,6 +12,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class FilmRepository extends ServiceEntityRepository
 {
+    use SqlTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Film::class);
@@ -18,9 +21,12 @@ class FilmRepository extends ServiceEntityRepository
 
     public function getFilmsRandom(): array
     {
+
         $conn = $this->getEntityManager()->getConnection();
+        $jsonArrayAgg = $this->jsonArrayAgg($conn->getDatabasePlatform());
+
         $sql = <<<SQL
-SELECT f.*, json_arrayagg(cp.name) as directors, json_arrayagg(g.name) AS genres2
+SELECT f.*, $jsonArrayAgg(cp.name) as directors, $jsonArrayAgg(g.name) AS genres2
 FROM film f
          JOIN JSON_TABLE(f.genres, '$[*]'
                          COLUMNS (genres_id INT PATH '$')
@@ -41,11 +47,13 @@ SQL;
     public function getFilmFull(int $id): array
     {
         $conn = $this->getEntityManager()->getConnection();
+        $jsonArrayAgg = $this->jsonArrayAgg($conn->getDatabasePlatform());
+
         $sql = <<<SQL
 SELECT
     f.*,
     (
-        SELECT JSON_ARRAYAGG(t.name)
+        SELECT $jsonArrayAgg(t.name)
         FROM (
             SELECT DISTINCT g.name
             FROM JSON_TABLE(f.genres, '$[*]'
@@ -55,26 +63,26 @@ SELECT
         ) t
     ) AS genres2,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('path', pf.path, 'type', pf.type, 'language', pf.language))
+        SELECT $jsonArrayAgg(JSON_OBJECT('path', pf.path, 'type', pf.type, 'language', pf.language))
         FROM picture_film pf
         WHERE pf.film_id = f.id
     ) AS pictures,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture))
+        SELECT $jsonArrayAgg(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture))
         FROM film_casting fc
         JOIN cinema_people cp on fc.cinema_people_id = cp.id
         WHERE fc.film_id = f.id
         AND fc.job = 'DIRECTOR'
     ) AS direction,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture, 'role', fc.role))
+        SELECT $jsonArrayAgg(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture, 'role', fc.role))
         FROM film_casting fc
         JOIN cinema_people cp on fc.cinema_people_id = cp.id
         WHERE fc.film_id = f.id
         AND fc.job = 'ACTOR'
     ) AS casting,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('nom', name, 'description', description, 'logo', logo)) FROM cinema_prod where tmdb_id IN (
+        SELECT $jsonArrayAgg(JSON_OBJECT('nom', name, 'description', description, 'logo', logo)) FROM cinema_prod where tmdb_id IN (
             SELECT DISTINCT jt.element
             FROM JSON_TABLE(
                     f.production,
@@ -96,13 +104,15 @@ SQL;
     public function getFilmsByPeople(int $id): array
     {
         $conn = $this->getEntityManager()->getConnection();
+        $jsonArrayAgg = $this->jsonArrayAgg($conn->getDatabasePlatform());
+
         $sql = <<<SQL
 SELECT
     cp.name as nom, cp.picture as people_picture, cp.*,
     fc.*,
     f.*,
     (
-        SELECT JSON_ARRAYAGG(t.name)
+        SELECT $jsonArrayAgg(t.name)
         FROM (
             SELECT DISTINCT g.name
             FROM JSON_TABLE(f.genres, '$[*]'
@@ -112,26 +122,26 @@ SELECT
         ) t
     ) AS genres2,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('path', pf.path, 'type', pf.type, 'language', pf.language))
+        SELECT $jsonArrayAgg(JSON_OBJECT('path', pf.path, 'type', pf.type, 'language', pf.language))
         FROM picture_film pf
         WHERE pf.film_id = f.id
     ) AS pictures,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture))
+        SELECT $jsonArrayAgg(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture))
         FROM film_casting fc
         JOIN cinema_people cp on fc.cinema_people_id = cp.id
         WHERE fc.film_id = f.id
         AND fc.job = 'DIRECTOR'
     ) AS direction,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture, 'role', fc.role))
+        SELECT $jsonArrayAgg(JSON_OBJECT('id', cp.id, 'name', cp.name, 'bio', cp.bio, 'birth_date', cp.birth_date, 'death_date', cp.death_date, 'picture', cp.picture, 'role', fc.role))
         FROM film_casting fc
         JOIN cinema_people cp on fc.cinema_people_id = cp.id
         WHERE fc.film_id = f.id
         AND fc.job = 'ACTOR'
     ) AS casting,
     (
-        SELECT JSON_ARRAYAGG(JSON_OBJECT('nom', name, 'description', description, 'logo', logo)) FROM cinema_prod where tmdb_id IN (
+        SELECT $jsonArrayAgg(JSON_OBJECT('nom', name, 'description', description, 'logo', logo)) FROM cinema_prod where tmdb_id IN (
             SELECT DISTINCT jt.element
             FROM JSON_TABLE(
                     f.production,

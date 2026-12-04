@@ -3,9 +3,12 @@
 namespace App\Repository\MusicCollection;
 
 use App\Entity\MusicCollection\Track;
+use App\Trait\SqlTrait;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
+use Doctrine\ORM\Query\Filter\SQLFilter;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -18,6 +21,8 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 class TrackRepository extends ServiceEntityRepository
 {
+    use SqlTrait;
+
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Track::class);
@@ -113,8 +118,10 @@ class TrackRepository extends ServiceEntityRepository
         $params[':sort'] = $sort;
         $params[':dir'] = $dir;
         $conn = $this->getEntityManager()->getConnection();
+        $jsonArrayAgg = $this->jsonArrayAgg($conn->getDatabasePlatform());
+
         $rawSQL = <<<SQL
-SELECT a.id as id, t.album, t.artiste, a.youtube_key as youtubeKey, json_arrayagg(t.annee) as annees, json_arrayagg(t.genre) as genres
+SELECT a.id as id, t.album, t.artiste, a.youtube_key as youtubeKey, $jsonArrayAgg(t.annee) as annees, $jsonArrayAgg(t.genre) as genres
 FROM piece t
 SQL;
         $rawSQL .= ' JOIN album a on a.auteur=t.artiste and a.name=t.album WHERE t.data_type = 1';
