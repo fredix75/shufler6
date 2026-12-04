@@ -159,4 +159,21 @@ class MusicHelper
             ->setParameter('key', $key)
             ->getQuery()->execute();
     }
+
+    public function matchRadialTrackInVTrack(Radial $track): void
+    {
+        if ($matchTrack = $this->em->getRepository(VTrack::class)
+            ->createQueryBuilder('t')
+            ->andWhere('t.title like :title')
+            ->andWhere('t.author like :author')
+            ->setParameter('title', $track->getName())
+            ->setParameter('author', $track->getAuthor())
+            ->getQuery()->getOneOrNullResult()
+        ){
+            if ($matchTrack->getYoutubeKey()) {
+                $track->setYoutubeKey($matchTrack->getYoutubeKey());
+                $this->em->flush();
+            }
+        }
+    }
 }

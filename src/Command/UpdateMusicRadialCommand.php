@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Entity\MusicCollection\Track;
 use App\Entity\MusicCollection\VTrack;
 use App\Helper\ApiRequester;
+use App\Helper\MusicHelper;
 use App\Helper\VideoHelper;
 use App\Repository\RadialRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -36,6 +37,7 @@ class UpdateMusicRadialCommand extends Command
         private readonly RadialRepository                $radialRepository,
         private readonly ApiRequester                    $apiRequester,
         private readonly Filesystem                      $filesystem,
+        private readonly MusicHelper                     $musicHelper,
         #[Autowire('%import_directory%')] private string $dir,
         ?string                                          $name = null
     )
@@ -170,19 +172,7 @@ class UpdateMusicRadialCommand extends Command
             if ($track->getYoutubeKey() == '') {
                 continue;
             }
-            if ($matchTrack = $this->entityManager->getRepository(VTrack::class)
-                ->createQueryBuilder('t')
-                ->andWhere('t.title like :title')
-                ->andWhere('t.author like :author')
-                ->setParameter('title', $track->getName())
-                ->setParameter('author', $track->getAuthor())
-                ->getQuery()->getOneOrNullResult()
-            ){
-                if ($matchTrack->getYoutubeKey()) {
-                    $track->setYoutubeKey($matchTrack->getYoutubeKey());
-                    $this->entityManager->flush();
-                }
-            }
+            $this->musicHelper->matchRadialTrackInVTrack($track);
         }
     }
 }
