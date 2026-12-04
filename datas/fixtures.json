@@ -253,6 +253,11 @@
             "url": "https://tunein.com/embed/player/s24724/"
         }
     ],
+    "artist" : [
+        {
+            "name" : "Deep Purple"
+        }
+    ],
     "album": [
         {
             "name": "Burn",
