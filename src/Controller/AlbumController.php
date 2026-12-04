@@ -17,7 +17,6 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
@@ -60,11 +59,11 @@ final class AlbumController extends AbstractController
             $album->setPicture($input->picture);
             $albumRepository->save($album, true);
 
-            return new Response(json_encode([
+            return $this->json([
                 'youtube_key' => $album->getYoutubeKey(),
                 'picture' => $album->getPicture(),
                 'id' => $album->getId(),
-            ]), Response::HTTP_OK);
+            ], Response::HTTP_OK);
         }
 
         return $this->render('music/album_edit.html.twig', [
@@ -122,21 +121,19 @@ final class AlbumController extends AbstractController
     #[Route('s/{page}', name: 's', requirements: ['page' => '\d+'], defaults: ['page' => 1])]
     public function getAlbums(#[MapQueryString] MusicQuery $query, Request $request, AlbumRepository $albumRepository, MusicHelper $musicHelper, PaginatorInterface $paginator): Response
     {
-        $params = $musicHelper->handleParams($query);
-
-        $form = $this->createForm(FilterVTrackType::class, $params, ['mode' => 'album']);
+        $form = $this->createForm(FilterVTrackType::class, $query, ['mode' => 'album']);
         $form->handleRequest($request);
 
         $max = $this->getParameter('music_collection')['max_nb_albums'];
 
-        if (false === $params['random']) {
+        if (!$query->random) {
             $albums = $paginator
-                ->query($albumRepository->getAlbums($params)->orderBy('a.name'))
+                ->query($albumRepository->getAlbums($query)->orderBy('a.name'))
                 ->perPage($max)
                 ->throwOnOutOfRange()
                 ->paginate();
         } else {
-            $albums = $albumRepository->getAlbums($params)->getQuery()->getResult();
+            $albums = $albumRepository->getAlbums($query)->getQuery()->getResult();
             shuffle($albums);
             $albums = array_slice($albums, 0, $max);
         }

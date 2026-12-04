@@ -32,7 +32,12 @@ class PieceListener
             $piece->setYoutubeKey($key);
         }
         if ($key) {
-            $this->musicHelper->updateKeyForAll($key, $piece->getAuteur(), $piece->getTitre());
+            if ($piece instanceof Piece) {
+                $this->musicHelper->updateKeyForAll($key, $piece->getAuteur(), $piece->getTitre());
+            } else {
+                $this->musicHelper->updateKeyForAll($key, $piece->getAuthor(), $piece->getName());
+            }
+
             if ($piece->getNote()){
                 $this->musicHelper->updateNoteForAll($key, $piece->getNote(), get_class($piece));
             }

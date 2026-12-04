@@ -2,6 +2,7 @@
 
 namespace App\Repository\MusicCollection;
 
+use App\Dto\MusicQuery;
 use App\Entity\MusicCollection\VTrack;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
@@ -34,41 +35,42 @@ class VTrackRepository extends ServiceEntityRepository
         return $vTracks;
     }
 
-    public function getVTracks(array $params = []): QueryBuilder
+    public function getVTracks(MusicQuery $inputQuery, bool $hasYoutubeKey = true, string $dataOrigin = ''): QueryBuilder
     {
+
         $builder = $this->createQueryBuilder('vt');
 
-        if (!empty($params['dataOrigin'])) {
+        if ($dataOrigin) {
             $builder->andWhere('vt.dataOrigin = :dataOrigin')
-                ->setParameter('dataOrigin', $params['dataOrigin']);
+                ->setParameter('dataOrigin', $dataOrigin);
         }
 
-        if (!empty($params['hasYoutubeKey'])) {
+        if ($hasYoutubeKey) {
             $builder->andWhere('vt.youtubeKey IS NOT NULL')
             ->andWhere('vt.youtubeKey <> :nope')
             ->setParameter('nope', 'nope');
         }
 
-        if (!empty($params['auteur'])) {
+        if ($inputQuery->auteur) {
             $builder->andWhere('vt.author LIKE :auteur OR vt.albumArtist LIKE :auteur')
-                ->setParameter('auteur', '%' . $params['auteur'] . '%');
+                ->setParameter('auteur', '%' . $inputQuery->auteur . '%');
         }
 
-        if (!empty($params['album'])) {
+        if ($inputQuery->album) {
             $builder->andWhere('vt.albumName LIKE :album')
-                ->setParameter('album', '%' . $params['album'] . '%')
+                ->setParameter('album', '%' . $inputQuery->album . '%')
                 ->addOrderBy('vt.numero', \SortDirection::Ascending);
         } else {
             $builder->addOrderBy('vt.title', \SortDirection::Ascending);
         }
 
-        if (!empty($params['genres'])) {
+        if (!empty($inputQuery->genres)) {
             $builder->andWhere('vt.kind IN (:genres)')
-                ->setParameter('genres', implode(',', $params['genres']));
+                ->setParameter('genres', implode(',', $inputQuery->genres));
         }
 
-        if (!empty($params['annee'])) {
-            $annee = $params['annee'];
+        if ($inputQuery->annee) {
+            $annee = $inputQuery->annee;
             if (substr_count($annee, '-')) {
                 $annee1 = (explode('-', $annee)[0] && is_numeric(explode('-', $annee)[0])) ? explode('-', $annee)[0] : 1;
                 $annee2 = (explode('-', $annee)[1] && is_numeric(explode('-', $annee)[1])) ? explode('-', $annee)[1] : date('Y');
@@ -83,42 +85,16 @@ class VTrackRepository extends ServiceEntityRepository
             }
         }
 
-        if (!empty($params['note'])) {
+        if ($inputQuery->note) {
             $builder->andWhere('vt.note >= :note')
-                ->setParameter('note', $params['note']);
+                ->setParameter('note', $inputQuery->note);
         }
 
-        if (!empty($params['search'])) {
+        if ($inputQuery->search) {
             $builder->andWhere('vt.title LIKE :search OR vt.author LIKE :search OR vt.albumName LIKE :search OR vt.albumArtist LIKE :search')
-                ->setParameter('search', '%' . $params['search'] . '%');
+                ->setParameter('search', '%' . $inputQuery->search . '%');
         }
 
         return $builder;
     }
-
-
-//    /**
-//     * @return VTrack[] Returns an array of VTrack objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('v')
-//            ->andWhere('v.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('v.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
-
-//    public function findOneBySomeField($value): ?VTrack
-//    {
-//        return $this->createQueryBuilder('v')
-//            ->andWhere('v.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
 }

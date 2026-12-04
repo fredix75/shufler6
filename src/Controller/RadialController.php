@@ -24,22 +24,18 @@ final class RadialController extends AbstractController
     #[Route('/{page}', name: '_index', requirements: ['page' => '\d+'], defaults: ['page' => 1])]
     public function index(#[MapQueryString] MusicQuery $query, Request $request, VTrackRepository $vTrackRepository, MusicHelper $musicHelper): Response
     {
-        $params = $musicHelper->handleParams($query);
-
-        $params['dataOrigin'] = 'radial';
-
-        $form = $this->createForm(FilterVTrackType::class, $params, ['mode' => 'radial']);
+        $form = $this->createForm(FilterVTrackType::class, $query, ['mode' => 'radial']);
         $form->handleRequest($request);
         $max = $this->getParameter('radial')['max_nb_tracks'];
 
-        if (false === $params['random']) {
+        if (!$query->random) {
             $tracks = $this->paginator
-                ->query($vTrackRepository->getVTracks($params))
+                ->query($vTrackRepository->getVTracks($query, true, 'radial'))
                 ->perPage($max)
                 ->throwOnOutOfRange()
                 ->paginate();
         } else {
-            $tracks = $vTrackRepository->getVTracks($params)->getQuery()->getResult();
+            $tracks = $vTrackRepository->getVTracks($query, true, 'radial')->getQuery()->getResult();
             shuffle($tracks);
             $tracks = array_slice($tracks, 0, $max);
         }
@@ -53,8 +49,7 @@ final class RadialController extends AbstractController
     #[Route('/filter-couch', name: '_filter_couch', methods: ['GET'])]
     public function filterCouch(#[MapQueryString] MusicQuery $query, MusicHelper $musicHelper): Response
     {
-        $params = $musicHelper->handleParams($query);
-        $form = $this->createForm(FilterVTrackType::class, $params, ['mode' => 'radial']);
+        $form = $this->createForm(FilterVTrackType::class, $query, ['mode' => 'radial']);
 
         return $this->render('radial/filter_couch.html.twig', [
             'form' => $form,
@@ -64,12 +59,11 @@ final class RadialController extends AbstractController
     #[Route('/couch', name: '_couch')]
     public function couch(#[MapQueryString] MusicQuery $query, VTrackRepository $vTrackRepository, MusicHelper $musicHelper): Response
     {
-        $params = $musicHelper->handleParams($query);
-        $form = $this->createForm(FilterVTrackType::class, $params, [
+        $form = $this->createForm(FilterVTrackType::class, $query, [
             'mode' => 'radial',
         ]);
-        $params['dataOrigin'] = 'radial';
-        $pieces = $vTrackRepository->getVTracks($params)->getQuery()->getResult();
+
+        $pieces = $vTrackRepository->getVTracks($query, true, 'radial')->getQuery()->getResult();
 
         shuffle($pieces);
 

@@ -8,7 +8,6 @@ use App\Dto\NoteInput;
 use App\Entity\MusicCollection\Album;
 use App\Entity\MusicCollection\Piece;
 use App\Entity\MusicCollection\Track;
-use App\Entity\MusicCollection\VTrack;
 use App\Entity\Radial;
 use App\Form\FilterVTrackType;
 use App\Form\TrackFormType;
@@ -19,12 +18,10 @@ use App\Repository\FilterPieceRepository;
 use App\Repository\MusicCollection\ArtistRepository;
 use App\Repository\MusicCollection\CloudAlbumRepository;
 use App\Repository\MusicCollection\CloudTrackRepository;
-use App\Repository\MusicCollection\PieceRepository;
 use App\Repository\MusicCollection\VTrackRepository;
 use App\Twig\Runtime\ShuflerExtensionRuntime;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use App\Repository\MusicCollection\AlbumRepository;
@@ -35,6 +32,8 @@ use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Serializer\Normalizer\AbstractObjectNormalizer;
+use Symfony\Component\Serializer\Normalizer\NormalizerInterface;
 
 
 #[Route('/music', name: 'music')]
@@ -124,7 +123,7 @@ final class MusicCollectionController extends AbstractController
                 }
             }
 
-            return new Response($this->json($output)->getContent(), Response::HTTP_OK, [
+            return $this->json($output, Response::HTTP_OK, [
                 'Content-Type' => 'application/json'
             ]);
         }
@@ -212,9 +211,7 @@ final class MusicCollectionController extends AbstractController
                 }
             }
 
-            return new Response($this->json($output)->getContent(), Response::HTTP_OK, [
-                'Content-Type' => 'application/json'
-            ]);
+            return $this->json($output, Response::HTTP_OK);
         }
 
         return $this->render('music/music.html.twig', [
@@ -225,7 +222,7 @@ final class MusicCollectionController extends AbstractController
     }
 
     #[Route('/artist', name: '_artist', methods: ['GET'])]
-    public function getArtist(Request $request, ArtistRepository $artistRepository, #[MapQueryParameter] string $artist): Response
+    public function getArtist(ArtistRepository $artistRepository, #[MapQueryParameter] string $artist): Response
     {
         $artist = $artistRepository->findOneBy(['name' => $artist]);
 
@@ -290,10 +287,10 @@ final class MusicCollectionController extends AbstractController
             $track->setYoutubeKey($youtubeKey);
             $trackRepository->save($track, true);
 
-            return new Response(json_encode([
+            return $this->json([
                 'youtube_key' => $track->getYoutubeKey(),
                 'id' => $track->getId(),
-            ]), 200);
+            ], Response::HTTP_OK);
         }
 
         return $this->render('music/track_edit.html.twig', [
@@ -305,8 +302,7 @@ final class MusicCollectionController extends AbstractController
     #[Route('/filter-couch', name: '_filter_couch', methods: ['GET'])]
     public function filterCouch(#[MapQueryString] MusicQuery $query, FilterPieceRepository $filterPieceRepository, MusicHelper $musicHelper): Response
     {
-        $params = $musicHelper->handleParams($query);
-        $form = $this->createForm(FilterVTrackType::class, $params, ['mode' => 'pieces']);
+        $form = $this->createForm(FilterVTrackType::class, $query, ['mode' => 'pieces']);
         $filterlistes = $filterPieceRepository->findBy([], ['name' => 'ASC']);
 
         return $this->render('music/filter_couch.html.twig', [
@@ -320,20 +316,25 @@ final class MusicCollectionController extends AbstractController
         #[MapQueryString] MusicQuery $query,
         VTrackRepository             $vTrackRepository,
         AlbumRepository              $albumRepository,
-        MusicHelper                  $musicHelper
+        MusicHelper                  $musicHelper,
+        NormalizerInterface          $normalizer
     ): Response
     {
-        $params = $musicHelper->handleParams($query);
-        $params['dataOrigin'] = 'piece';
-        $form = $this->createForm(FilterVTrackType::class, $params, ['mode' => 'pieces']);
 
-        if (empty($params['album']) && empty($params['is_disambiguate']) && (!empty($params['auteur']) || !empty($params['genres'] || !empty($params['annee'])) || !empty($params['search']))) {
-            $albums = $albumRepository->getAlbums($params)
+        $form = $this->createForm(FilterVTrackType::class, $query, ['mode' => 'pieces']);
+
+        $params = $normalizer->normalize($query, null, [
+            AbstractObjectNormalizer::SKIP_NULL_VALUES => true,
+        ]);
+
+        if (!$query->album && !$query->isDisambiguate() && ($query->auteur || !empty($query->genres) || $query->annee) || $query->search) {
+            $albums = $albumRepository->getAlbums($query)
                 ->setFirstResult(0)
                 ->setMaxResults(300)
                 ->orderBy('a.name')
                 ->getQuery()->getResult();
             if (count($albums) > 0) {
+
                 return $this->render('music/couch_list_albums.html.twig', [
                     'albums' => $albums,
                     'params' => $params,
@@ -342,14 +343,14 @@ final class MusicCollectionController extends AbstractController
             }
         }
 
-        $pieces = $vTrackRepository->getVTracks($params)->getQuery()->getResult();
+        $pieces = $vTrackRepository->getVTracks($query, true, 'piece')->getQuery()->getResult();
 
         if (empty($pieces)) {
             $this->addFlash('warning', 'No Result !');
             return $this->redirectToRoute('music_filter_couch', $params);
         }
 
-        if (empty($params['album'])) {
+        if (!$query->album) {
             shuffle($pieces);
         }
 
@@ -376,10 +377,15 @@ final class MusicCollectionController extends AbstractController
             $track->setYoutubeKey($resultYouTube[0]['id']['videoId'] ?? '');
             $trackRepository->save($track, true);
 
-            return new Response(json_encode(['youtube_key' => $track->getYoutubeKey()]), Response::HTTP_OK);
+            return $this->json([
+                'youtube_key' => $track->getYoutubeKey()
+            ], Response::HTTP_OK);
         }
 
-        return new Response(json_encode(['fail : ' . $response->getStatusCode()]), $response->getStatusCode());
+        return $this->json([
+            'status' => $response->getStatusCode(),
+            'message' => 'fail'
+        ], $response->getStatusCode());
     }
 
     #[Route('/playlist-link/{id}', name: '_playlist_link')]
@@ -389,7 +395,9 @@ final class MusicCollectionController extends AbstractController
             $album->setYoutubeKey('nope');
             $albumRepository->save($album, true);
 
-            return new Response(json_encode(['youtube_key' => 'nope']), Response::HTTP_OK);
+            return $this->json([
+                'youtube_key' => 'nope'
+            ], Response::HTTP_OK);
         }
 
         $search = (strtolower($request->request->get('auteur')) !== 'divers' ? $request->request->get('auteur') . ' ' : '') . $request->request->get('name');
@@ -405,10 +413,15 @@ final class MusicCollectionController extends AbstractController
             $album->setYoutubeKey($resultYouTube[0]['id']['playlistId'] ?? '');
             $albumRepository->save($album, true);
 
-            return new Response(json_encode(['youtube_key' => $album->getYoutubeKey()]), Response::HTTP_OK);
+            return $this->json([
+                'youtube_key' => $album->getYoutubeKey()
+            ], Response::HTTP_OK);
         }
 
-        return new Response(json_encode(['fail : ' . $response->getStatusCode()]), $response->getStatusCode());
+        return $this->json([
+            'status' => $response->getStatusCode(),
+            'message' => 'fail',
+        ], $response->getStatusCode());
     }
 
     #[Route('/set-extra-note', name: '_set_extra_note', methods: ['POST'])]
@@ -432,6 +445,6 @@ final class MusicCollectionController extends AbstractController
 
         $em->flush();
 
-        return new JsonResponse(['note' => $note]);
+        return $this->json(['note' => $note]);
     }
 }

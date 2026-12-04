@@ -8,6 +8,7 @@ use App\Entity\FluxMood;
 use App\Entity\FluxType;
 use App\Entity\MusicCollection\Album;
 use App\Entity\MusicCollection\Track;
+use App\Entity\Radial;
 use App\Entity\Video;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
@@ -93,6 +94,14 @@ class ShuflerFixtures extends Fixture
             foreach ($fixtures['track'] as $datas) {
                 $track = $this->serializer->denormalize($datas, Track::class);
                 $manager->persist($track);
+            }
+            $manager->flush();
+        }
+
+        if (!empty($fixtures['radial'])) {
+            foreach ($fixtures['radial'] as $datas) {
+                $radial = $this->serializer->denormalize($datas, Radial::class);
+                $manager->persist($radial);
             }
             $manager->flush();
         }

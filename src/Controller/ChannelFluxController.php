@@ -42,11 +42,11 @@ final class ChannelFluxController extends AbstractController
             }
             $channelFluxRepository->save($channelFlux, true);
 
-            return new Response(json_encode([
+            return $this->json([
                 'id' => $channelFlux->getId(),
                 'name' => $channelFlux->getName(),
                 'image' => $channelFlux->getImage(),
-            ]), Response::HTTP_OK);
+            ], Response::HTTP_OK);
         }
 
         return $this->render('channel_flux/edit.html.twig', [

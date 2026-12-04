@@ -18,21 +18,6 @@ class MusicHelper
     {
     }
 
-    public function handleParams(MusicQuery $query): array
-    {
-        return [
-            'auteur' => $query->auteur,
-            'album' => $query->album,
-            'genres' => $query->genres,
-            'annee' => $query->annee,
-            'search' => $query->search,
-            'note' => $query->note,
-            'random' => $query->random,
-            'hasYoutubeKey' => true,
-            'is_disambiguate' => $query->is_disambiguate,
-        ];
-    }
-
     public function buildPlaylist(array $pieces): array
     {
         $musicParameters = $this->parameterBag->get('music_collection');

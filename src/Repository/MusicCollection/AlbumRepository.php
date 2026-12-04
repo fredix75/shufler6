@@ -2,11 +2,10 @@
 
 namespace App\Repository\MusicCollection;
 
+use App\Dto\MusicQuery;
 use App\Entity\MusicCollection\Album;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
-use Doctrine\ORM\Tools\Pagination\CountWalker;
-use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -42,11 +41,11 @@ class AlbumRepository extends ServiceEntityRepository
         }
     }
 
-    public function getAlbums(array $params): QueryBuilder
+    public function getAlbums(MusicQuery $inputQuery): QueryBuilder
     {
         $query = $this->createQueryBuilder('a');
 
-        if (!empty($params['search'])) {
+        if ($inputQuery->search) {
             $orModule = $query->expr()
                 ->orx()
                 ->add($query->expr()
@@ -55,31 +54,31 @@ class AlbumRepository extends ServiceEntityRepository
                     ->like('a.name', ':search'));
 
             $query->andWhere($orModule)
-                ->setParameter(':search', '%'.$params['search'].'%');
+                ->setParameter(':search', '%'.$inputQuery->search.'%');
         }
 
-        if (!empty($params['auteur'])) {
+        if ($inputQuery->auteur) {
             $query->andWhere('a.auteur like :auteur')
-                ->setParameter('auteur', '%'.$params['auteur'].'%');
+                ->setParameter('auteur', '%'.$inputQuery->auteur.'%');
         }
 
-        if (!empty($params['album'])) {
+        if ($inputQuery->album) {
             $query->andWhere('a.name like :album')
-            ->setParameter('album', '%'.$params['album'].'%');
+            ->setParameter('album', '%'.$inputQuery->album.'%');
         }
 
-        if (!empty($params['genres'])) {
+        if (!empty($inputQuery->genres)) {
             $genreModule = $query->expr()
                 ->orx();
-            foreach ($params['genres'] as $i => $g) {
+            foreach ($inputQuery->genres as $i => $g) {
                 $genreModule->add($query->expr()->eq('a.genre', ":genre$i"));
                 $query->setParameter("genre$i", $g);
             }
             $query->andWhere($genreModule);
         }
 
-        if (!empty($params['annee'])) {
-            $annee = $params['annee'];
+        if ($inputQuery->annee) {
+            $annee = $inputQuery->annee;
             if (substr_count($annee, '-')) {
                 $annee1 = (explode('-', $annee)[0] && is_numeric(explode('-', $annee)[0])) ? explode('-', $annee)[0] : 1;
                 $annee2 = (explode('-', $annee)[1] && is_numeric(explode('-', $annee)[1])) ? explode('-', $annee)[1] : date('Y');

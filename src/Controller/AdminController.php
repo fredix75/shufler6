@@ -234,7 +234,7 @@ final class AdminController extends AbstractController
             $file = $form->get('file')->getData();
 
             if ($file) {
-                $name = sprintf('%s-export', new \DateTime()->format('YmdHis'));
+                $name = sprintf('%s-export', (new \DateTime())->format('YmdHis'));
                 if ($fileHelper->uploadFile($file, $name, 'radial', null, $dir)) {
                     $this->addFlash('success', 'Upload success!');
                 } else {

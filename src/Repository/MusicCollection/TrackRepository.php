@@ -122,7 +122,7 @@ SQL;
             $rawSQL .= ' AND (artiste like "%'.$query.'%" OR album like "%'.$query.'%")';
             $params[':query'] = '%'.$query.'%';
         }
-        $rawSQL .= " GROUP BY id, album, artiste, a.youtube_key ORDER BY $sort $dir";
+        $rawSQL .= " GROUP BY a.id, album, artiste, a.youtube_key ORDER BY $sort $dir";
 
         // TODO Gérer les params à bind (j s p pqoi ca marche pas)
 

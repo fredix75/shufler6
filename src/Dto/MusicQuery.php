@@ -2,6 +2,7 @@
 
 namespace App\Dto;
 
+use Symfony\Component\Serializer\Attribute\SerializedName;
 use Symfony\Component\Validator\Constraints as Assert;
 
 final class MusicQuery
@@ -21,12 +22,26 @@ final class MusicQuery
         public readonly ?string $search,
 
         #[Assert\PositiveOrZero]
+        #[Assert\Range(min: 0, max: 5)]
         public readonly ?int $note,
 
         public readonly ?bool $random,
 
-        public readonly ?bool $is_disambiguate,
-
         public readonly ?bool $isModal,
+
+        #[SerializedName('is_disambiguate')]
+        private ?bool $isDisambiguate,
     ) {}
+
+    public function isDisambiguate(): ?bool
+    {
+        return $this->isDisambiguate;
+    }
+
+    public function setDisambiguate(?bool $isDisambiguate): void
+    {
+        $this->isDisambiguate = $isDisambiguate;
+    }
+
+
 }

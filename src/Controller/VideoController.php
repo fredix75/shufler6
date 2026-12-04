@@ -12,11 +12,11 @@ use App\Repository\MusicCollection\TrackRepository;
 use App\Repository\VideoRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapQueryParameter;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
-use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsCsrfTokenValid;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -167,7 +167,7 @@ final class VideoController extends AbstractController
         ApiRequester $apiRequester,
         string       $plateforme,
         string       $videoKey
-    ): Response
+    ): JsonResponse
     {
         $result = [];
         if ('youtube' === $plateforme) {
@@ -188,10 +188,13 @@ final class VideoController extends AbstractController
         }
 
         if (!empty($response) && Response::HTTP_OK === $response->getStatusCode()) {
-            return new Response(json_encode($result));
+            return $this->json($result);
         }
 
-        return new Response('No data', Response::HTTP_NOT_FOUND);
+        return $this->json([
+            'status' => Response::HTTP_NOT_FOUND,
+            'message' => 'No data',
+        ], Response::HTTP_NOT_FOUND);
     }
 
     #[Route('/autocomplete', name: '_autocomplete')]
@@ -226,7 +229,13 @@ final class VideoController extends AbstractController
             ]);
         }
 
-        return new Response('error', Response::HTTP_PAYMENT_REQUIRED);
+        return $this->json(
+            [
+                'status' => Response::HTTP_PAYMENT_REQUIRED,
+                'message' => 'Error'
+            ],
+            Response::HTTP_PAYMENT_REQUIRED
+        );
     }
 
     #[Route('/trash/{page}', name: '_trash', requirements: ['page' => '\d+'], defaults: ['page' => 1])]
