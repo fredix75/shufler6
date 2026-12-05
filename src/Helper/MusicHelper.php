@@ -2,22 +2,26 @@
 
 namespace App\Helper;
 
-use App\Dto\MusicQuery;
+use App\Dto\Output\MusicPlaylistItem;
 use App\Entity\MusicCollection\Piece;
 use App\Entity\MusicCollection\Track;
 use App\Entity\MusicCollection\VTrack;
 use App\Entity\Radial;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Serializer\Exception\ExceptionInterface;
+use Symfony\Component\Serializer\SerializerInterface;
 
 class MusicHelper
 {
 
-    public function __construct(private readonly EntityManagerInterface $em, private readonly ParameterBagInterface $parameterBag)
+    public function __construct(private readonly EntityManagerInterface $em, private readonly ParameterBagInterface $parameterBag, private readonly SerializerInterface $serializer)
     {
     }
 
+    /**
+     * @throws ExceptionInterface
+     */
     public function buildPlaylist(array $pieces): array
     {
         $musicParameters = $this->parameterBag->get('music_collection');
@@ -33,7 +37,7 @@ class MusicHelper
         ];
 
         $playlist = [$trackIntro['youtubeKey']];
-        $list = [$trackIntro];
+        $list = [$this->serializer->deserialize(json_encode($trackIntro), MusicPlaylistItem::class, 'json')];
 
         $i = 0;
         foreach ($pieces as $piece) {
@@ -45,18 +49,7 @@ class MusicHelper
             }
 
             $playlist[] = $piece->getYoutubeKey();
-            $list[] = [
-                'id' => $piece->getIdTrack(),
-                'titre' => $piece->getTitle(),
-                'auteur' => $piece->getAuthor(),
-                'album' => $piece->getAlbumName(),
-                'genre' => $piece->getKind(),
-                'picture' => $piece->getAlbumPicture(),
-                'annee' => $piece->getYear(),
-                'note' => $piece->getNote(),
-                'youtubeKey' => $piece->getYoutubeKey(),
-                'dataOrigin' => $piece->getDataOrigin(),
-            ];
+            $list[] = MusicPlaylistItem::fromObject($piece);
             $i++;
 
             if ($i >= $musicParameters['max_random']) {
