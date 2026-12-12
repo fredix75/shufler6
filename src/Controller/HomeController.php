@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\UX\Pagination\PaginatorInterface;
 
 #[Route('/', name: 'main', host: '%host_front%')]
@@ -52,6 +53,7 @@ final class HomeController extends AbstractController
     }
 
     #[Route('/search/{page}', name: '_search', requirements: ['id' => '\d+'], defaults: ['page' => 1])]
+    #[IsGranted('ROLE_ADMIN')]
     public function search(Request $request, VideoRepository $videoRepository, PieceRepository $pieceRepository, PaginatorInterface $paginator): Response
     {
         $search = $request->query->get('search_field');
