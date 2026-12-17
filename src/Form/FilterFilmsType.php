@@ -2,7 +2,6 @@
 
 namespace App\Form;
 
-use App\Entity\FilterPiece;
 use App\Entity\Genrefilm;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
