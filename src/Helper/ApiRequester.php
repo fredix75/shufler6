@@ -6,7 +6,6 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
-use function PHPUnit\Framework\throwException;
 
 class ApiRequester
 {
@@ -62,7 +61,7 @@ class ApiRequester
                 break;
 			case 'gouv':
                 $url = 'https://geo.api.gouv.fr';
-                break;	
+                break;
             default:
                 throw new \Exception('no supported API');
         }
