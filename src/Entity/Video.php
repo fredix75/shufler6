@@ -132,7 +132,7 @@ class Video
     #[Assert\NotBlank]
     private ?string $periode = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     #[Groups(["video:list"])]
     private ?\DateTimeInterface $dateInsert = null;
 
@@ -140,7 +140,7 @@ class Video
     #[Groups(["video:list"])]
     private ?bool $published = true;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
     private ?\DateTimeInterface $dateUpdate = null;
 
     #[ORM\ManyToMany(targetEntity: Mood::class)]
@@ -294,7 +294,7 @@ class Video
     #[ORM\PrePersist]
     public function setDateInsert(): self
     {
-        $this->dateInsert = new \DateTime();
+        $this->dateInsert = new \DateTimeImmutable();
 
         return $this;
     }
@@ -319,7 +319,7 @@ class Video
     #[ORM\PreUpdate]
     public function setDateUpdate(): self
     {
-        $this->dateUpdate = new \DateTime();
+        $this->dateUpdate = new \DateTimeImmutable();
 
         return $this;
     }

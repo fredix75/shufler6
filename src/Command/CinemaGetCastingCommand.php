@@ -75,10 +75,10 @@ class CinemaGetCastingCommand extends Command
                                         $people->setName($result['name']);
                                         $people->setBio($result['biography']);
                                         if (!empty($result['birthday'])) {
-                                            $people->setBirthDate(new \DateTime($result['birthday']));
+                                            $people->setBirthDate(new \DateTimeImmutable($result['birthday']));
                                         }
                                         if (!empty($result['deathday'])) {
-                                            $people->setDeathDate(new \DateTime($result['deathday']));
+                                            $people->setDeathDate(new \DateTimeImmutable($result['deathday']));
                                         }
                                         $people->setBirthPlace($result['place_of_birth']);
                                         $people->setPopularity($result['popularity']);

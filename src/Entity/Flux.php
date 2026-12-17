@@ -45,8 +45,8 @@ class Flux implements UploadInterface
     #[ORM\ManyToOne(inversedBy:"flux")]
     private ?ChannelFlux $channel = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
-    private ?\DateTimeInterface $dateInsert = null;
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    private ?\DateTimeImmutable $dateInsert = null;
 
     #[ORM\ManyToOne(inversedBy: 'flux')]
     private ?FluxMood $mood = null;
@@ -135,7 +135,7 @@ class Flux implements UploadInterface
         return $this;
     }
 
-    public function getDateInsert(): ?\DateTimeInterface
+    public function getDateInsert(): ?\DateTimeImmutable
     {
         return $this->dateInsert;
     }
@@ -143,7 +143,7 @@ class Flux implements UploadInterface
     #[ORM\PrePersist]
     public function setDateInsert(): self
     {
-        $this->dateInsert = new \DateTime();
+        $this->dateInsert = new \DateTimeImmutable();
 
         return $this;
     }

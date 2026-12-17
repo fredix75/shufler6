@@ -18,7 +18,7 @@ class Tip
     #[ORM\Column(type: Types::TEXT, nullable: false)]
     private ?string $content = null;
 
-    #[ORM\Column(type: Types::DATETIME_MUTABLE)]
+    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private ?\DateTimeInterface $dateInsert = null;
 
     public function getId(): ?int
@@ -46,7 +46,7 @@ class Tip
     #[ORM\PrePersist]
     public function setDateInsert(): static
     {
-        $this->dateInsert = new \DateTime();
+        $this->dateInsert = new \DateTimeImmutable();
 
         return $this;
     }

@@ -16,7 +16,7 @@ class EventRepository extends ServiceEntityRepository
         parent::__construct($registry, Event::class);
     }
 
-    public function findByDateIntervall(\DateTime $start, \DateTime $end): array
+    public function findByDateIntervall(\DateTimeImmutable $start, \DateTimeImmutable $end): array
     {
         return $this->createQueryBuilder('e')
             ->andWhere('e.date > :start')

@@ -8,8 +8,8 @@ class EventHelper
 {
     public function getDateIntervall(int $index): array
     {
-        $firstDate = new \DateTime('1901-01-05');
-        $date = clone $firstDate;
+        $firstDate = new \DateTimeImmutable('1901-01-05');
+        $date = $firstDate;
         $date->modify("$index weeks");
         $startDate = clone $date;
         $startDate->modify("-1 weeks");

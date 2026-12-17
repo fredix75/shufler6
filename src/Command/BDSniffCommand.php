@@ -2,13 +2,11 @@
 
 namespace App\Command;
 
-use DateTime;
 use Symfony\Component\BrowserKit\HttpBrowser;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
-use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
@@ -77,7 +75,7 @@ class BDSniffCommand extends Command
                 preg_match('/Parution :\d+\/\d+\/\d+/', $txt, $matches);
                 $c = preg_replace('/[^(\d+\/\d+\/\d+)]/', '', $matches);
                 if (!empty($c[0])) {
-                    $dt = DateTime::createFromFormat("d/m/Y", $c[0]);
+                    $dt = \DateTimeImmutable::createFromFormat("d/m/Y", $c[0]);
                     $date = $dt->format('Y-m-d');
                 } else {
                     $date = '____-__-__';

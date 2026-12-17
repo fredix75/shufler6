@@ -65,7 +65,7 @@ class ImportTracksCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         $io->writeln(sprintf('<comment>--- Start: %s ---</comment>', $now->format('d-m-Y G:i:s')));
         $io->writeln('<comment>Searchin\' File music.csv</comment>');
         $io->writeln('<comment>Step 1. Importing Tracks</comment>');
@@ -92,7 +92,7 @@ class ImportTracksCommand extends Command
             return Command::FAILURE;
         }
 
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         $io->writeln(sprintf('<comment>--- End: %s ---</comment>', $now->format('d-m-Y G:i:s')));
         $io->success('Process ending !');
 

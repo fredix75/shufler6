@@ -118,8 +118,6 @@ class VideoRepository extends ServiceEntityRepository
 
     function searchVideos(
         string $search,
-        int $page = 1,
-        int $maxperpage = 10
     ): QueryBuilder
     {
         $q = $this->createQueryBuilder('a')
@@ -183,7 +181,7 @@ class VideoRepository extends ServiceEntityRepository
         return $suggestions;
     }
 
-    public function getTrashQuery($page = 1, $maxperpage = 10): QueryBuilder
+    public function getTrashQuery(): QueryBuilder
     {
         return $this->createQueryBuilder('a')
             ->where('a.priorite != :priorite')

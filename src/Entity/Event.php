@@ -15,7 +15,7 @@ class Event
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE)]
-    private ?\DateTime $date = null;
+    private ?\DateTimeImmutable $date = null;
 
     #[ORM\Column(type: Types::TEXT)]
     private ?string $description = null;
@@ -34,12 +34,12 @@ class Event
         return $this->id;
     }
 
-    public function getDate(): ?\DateTime
+    public function getDate(): ?\DateTimeImmutable
     {
         return $this->date;
     }
 
-    public function setDate(\DateTime $date): static
+    public function setDate(\DateTimeImmutable $date): static
     {
         $this->date = $date;
 

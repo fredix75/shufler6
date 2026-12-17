@@ -60,7 +60,7 @@ class Film
     private array $genresLabels = [];
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTime $date = null;
+    private ?\DateTimeImmutable $date = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $type = null;
@@ -292,12 +292,12 @@ class Film
         return $this;
     }
 
-    public function getDate(): ?\DateTime
+    public function getDate(): ?\DateTimeImmutable
     {
         return $this->date;
     }
 
-    public function setDate(?\DateTime $date): static
+    public function setDate(?\DateTimeImmutable $date): static
     {
         $this->date = $date;
 

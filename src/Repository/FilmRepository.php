@@ -162,7 +162,7 @@ SQL;
         return $stmt->executeQuery()->fetchAllAssociative();
     }
 
-    public function findByDateIntervall(\DateTime $start, \DateTime $end): array
+    public function findByDateIntervall(\DateTimeImmutable $start, \DateTimeImmutable $end): array
     {
         return $this->createQueryBuilder('f')
             ->andWhere('f.date > :start')

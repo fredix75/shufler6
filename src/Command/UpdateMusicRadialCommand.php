@@ -104,7 +104,7 @@ class UpdateMusicRadialCommand extends Command
         }
         $this->entityManager->flush();
 
-        $now = new \DateTime();
+        $now = new \DateTimeImmutable();
         $output->writeln(sprintf('%s: %d tracks updated, %d ignorés', $now->format('d-m-Y G:i:s'), $i, $nbNope));
 
         return Command::SUCCESS;

@@ -68,10 +68,10 @@ final class CinemaController extends AbstractController
                     $responses = $response['results'];
                     if (!empty($responses)) {
                         foreach ($responses as $index => $item) {
-                            if (!empty($item['release_date']) && (new \DateTime($item['release_date']))->format('Y') <= 2002) {
-                                $info['year'] = (new \DateTime($item['release_date']))->format('Y');
-                                $info['date'] = new \DateTime($item['release_date']);
-                            } elseif ((new \DateTime($item['release_date']))->format('Y') > 2002) {
+                            if (!empty($item['release_date']) && new \DateTimeImmutable($item['release_date'])->format('Y') <= 2002) {
+                                $info['year'] = new \DateTimeImmutable($item['release_date'])->format('Y');
+                                $info['date'] = new \DateTimeImmutable($item['release_date']);
+                            } elseif (new \DateTimeImmutable($item['release_date'])->format('Y') > 2002) {
                                 continue;
                             }
                             $info['name'] = $item['title'];
@@ -154,12 +154,12 @@ final class CinemaController extends AbstractController
                 $response = json_decode($response->getContent(), true) ?? [];
                 if (!empty($response['results'])) {
                     $response = $response['results'][$offset];
-                    if (!empty($response['release_date']) && (new \DateTime($response['release_date']))->format('Y') > 2002) {
+                    if (!empty($response['release_date']) && new \DateTimeImmutable($response['release_date'])->format('Y') > 2002) {
                         $offset++;
                         continue;
                     }
-                    $movie->setYear(!empty($response['release_date']) ? (new \DateTime($response['release_date']))->format('Y') : null);
-                    $movie->setDate(!empty($response['release_date']) ? new \DateTime($response['release_date']) : null);
+                    $movie->setYear(!empty($response['release_date']) ? new \DateTimeImmutable($response['release_date'])->format('Y') : null);
+                    $movie->setDate(!empty($response['release_date']) ? new \DateTimeImmutable($response['release_date']) : null);
                     $movie->setOverview($response['overview']);
                     $movie->setOriginalTitle($response['original_title']);
                     $movie->setOriginalLanguage($response['original_language']);

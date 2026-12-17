@@ -65,13 +65,13 @@ class CinemaGetInfosCommand extends Command
                                 break;
                             }
                             $response = $result['results'][$offset];
-                            if ($seuilDate && !empty($response['release_date']) && (new \DateTime($response['release_date']))->format('Y') > $seuilDate) {
+                            if ($seuilDate && !empty($response['release_date']) && new \DateTimeImmutable($response['release_date'])->format('Y') > $seuilDate) {
                                 $offset++;
                                 continue;
                             }
 
-                            $movie->setYear(!empty($response['release_date']) ? (new \DateTime($response['release_date']))->format('Y') : null);
-                            $movie->setDate(!empty($response['release_date']) ? new \DateTime($response['release_date']) : null);
+                            $movie->setYear(!empty($response['release_date']) ? new \DateTimeImmutable($response['release_date'])->format('Y') : null);
+                            $movie->setDate(!empty($response['release_date']) ? new \DateTimeImmutable($response['release_date']) : null);
                             $movie->setOverview($response['overview']);
                             $movie->setOriginalTitle($response['original_title']);
                             $movie->setOriginalLanguage($response['original_language']);

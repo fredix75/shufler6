@@ -59,7 +59,7 @@ class CinemaUpdateInfosCommand extends Command
                         }, $response['production_companies']);
                         $collection = !empty($response['belongs_to_collection']) ? $response['belongs_to_collection']['id'] : null;
                         if (!empty($response['release_date'])) {
-                            $movie->setDate(new \DateTime($response['release_date']));
+                            $movie->setDate(new \DateTimeImmutable($response['release_date']));
                         }
 
                         $movie->setOverview($response['overview']);

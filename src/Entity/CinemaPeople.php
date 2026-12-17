@@ -23,10 +23,10 @@ class CinemaPeople
     private ?string $bio = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTime $birthDate = null;
+    private ?\DateTimeImmutable $birthDate = null;
 
     #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
-    private ?\DateTime $deathDate = null;
+    private ?\DateTimeImmutable $deathDate = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $birthPlace = null;
@@ -83,24 +83,24 @@ class CinemaPeople
         return $this;
     }
 
-    public function getBirthDate(): ?\DateTime
+    public function getBirthDate(): ?\DateTimeImmutable
     {
         return $this->birthDate;
     }
 
-    public function setBirthDate(?\DateTime $birthDate): static
+    public function setBirthDate(?\DateTimeImmutable $birthDate): static
     {
         $this->birthDate = $birthDate;
 
         return $this;
     }
 
-    public function getDeathDate(): ?\DateTime
+    public function getDeathDate(): ?\DateTimeImmutable
     {
         return $this->deathDate;
     }
 
-    public function setDeathDate(?\DateTime $deathDate): static
+    public function setDeathDate(?\DateTimeImmutable $deathDate): static
     {
         $this->deathDate = $deathDate;
 
