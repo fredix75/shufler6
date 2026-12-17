@@ -16,8 +16,8 @@ final class MusicQuery
 
         public readonly ?array $genres,
 
-        #[Assert\Positive]
-        public readonly ?int $annee,
+        #[Assert\Regex(pattern: '/^\d{4}(-\d{4})?$/')]
+        public readonly ?string $annee,
 
         public readonly ?string $search,
 
