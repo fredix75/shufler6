@@ -59,7 +59,7 @@ class Film
 
     private array $genresLabels = [];
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
     private ?\DateTime $date = null;
 
     #[ORM\Column(length: 255, nullable: true)]
